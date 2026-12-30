@@ -900,52 +900,23 @@ function hlPop(h,edit){
   el("div",{class:"acts"},el("button",{on:()=>{put({n:ta.value.trim()});close();toast("اتحفظت")}},"حفظ الملاحظة"),el("button",{on:()=>{hlStore((S.hl[HL.id]||[]).filter(x=>x.s!==h.s));close()}},"امسح"),el("button",{on:close},"إغلاق")));
  if(edit)setTimeout(()=>ta.focus(),250)}
 function penSheet(){
- let v=hex2hsl(hx(S.pen.c));
- const demo=el("span",{class:"demo"},"Active Learning");
- const NS="http://www.w3.org/2000/svg",sync=[];
- const svg=(t,a)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);return n};
- const ring=(label,min,max,get,set)=>{
-  const g=svg("svg",{viewBox:"0 0 80 80"}),arc="M19.6 60.4A28.8 28.8 0 1 1 60.4 60.4";
-  const on=svg("path",{d:arc,class:"on",pathLength:100}),dot=svg("circle",{r:6,class:"dot"}),num=svg("text",{x:40,y:41});
-  g.append(svg("path",{d:arc,class:"off"}),on,dot,num);
-  const box=el("div",{class:"knob",role:"slider",tabindex:0,"aria-label":label,"aria-valuemin":min,"aria-valuemax":max});box.append(g,el("span",{},label));
-  const put=n=>{set(Math.round(Math.max(min,Math.min(max,n))));upd()};
-  let pos=0,last=0;
-  const ang=e=>{const b=g.getBoundingClientRect();return(Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2)*180/Math.PI+225)%360};
-  const go=()=>put(min+pos/270*(max-min));
-  const move=e=>{const n=ang(e),d=((n-last+540)%360)-180;last=n;pos=Math.max(0,Math.min(270,pos+d));go()};
-  g.onpointerdown=e=>{e.preventDefault();g.setPointerCapture(e.pointerId);last=ang(e);pos=last>315?0:Math.min(last,270);go();g.onpointermove=move};g.onpointerup=g.onpointercancel=()=>g.onpointermove=null;
-  box.onkeydown=e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();put(get()+d)}};
-  sync.push(()=>{const f=(get()-min)/(max-min),a=(135+270*f)*Math.PI/180;on.style.strokeDasharray=`${f*100} 100`;on.style.opacity=f?1:0;dot.setAttribute("cx",40+28.8*Math.cos(a));dot.setAttribute("cy",40+28.8*Math.sin(a));num.textContent=get();box.setAttribute("aria-valuenow",get())});
-  return box};
- const N=160,dpr=Math.min(2,devicePixelRatio||1),R=N*dpr/2;
- const cv=el("canvas",{width:N*dpr,height:N*dpr,class:"wh",tabindex:0,"aria-label":"عجلة الألوان"}),x=cv.getContext("2d");
- const img=x.createImageData(N*dpr,N*dpr);for(let j=0;j<N*dpr;j++)for(let i=0;i<N*dpr;i++){const dx=i-R,dy=j-R,r=Math.hypot(dx,dy)/R;if(r<=1)img.data.set([...rgb((Math.atan2(dy,dx)*180/Math.PI+360)%360,r*100,55),Math.min(255,(1-r)*R*255)],(j*N*dpr+i)*4)}
- const wheel=()=>{x.putImageData(img,0,0);const a=v[0]*Math.PI/180,r=v[1]/100*(R-10*dpr);x.beginPath();x.arc(R+Math.cos(a)*r,R+Math.sin(a)*r,9*dpr,0,7);x.fillStyle=hx(S.pen.c).slice(0,7);x.fill();x.lineWidth=3*dpr;x.strokeStyle="#fbf0da";x.stroke()};
+ const COL=["#f2cc5b","#f29b4b","#e98a8a","#e99ac4","#b99ae0","#8db8e8","#7ecbc0","#8fb573","#c79a6b","#b9b9b9"];
+ const cur=hx(S.pen.c);let base=cur.slice(0,7),al=cur.length>7?Math.round(parseInt(cur.slice(7),16)/2.55):100;
  let slot=Math.max(0,pens().findIndex(p=>p[0]===S.pen.c));
- const setC=c=>{S.pen.c=c;S.pens=pens().map(p=>p[0]);S.pens[slot]=c};
- const mix=()=>setC(hsl2hex(...v));
- const hs=(h,s,l)=>hsl(h,s,l);
- const bar=(label,min,max,k,track)=>{const i=el("input",{type:"range",min,max,value:v[k],"aria-label":label}),o=el("b",{},String(v[k]));i.oninput=()=>{v[k]=+i.value;mix();upd()};
-  sync.push(()=>{i.value=v[k];o.textContent=v[k];i.style.setProperty("--tr",track())});return el("label",{class:"sl"},el("span",{},label,o),i)};
- const slots=el("div",{class:"slots3"});
- slots.append(...pens().map(([c,t],i)=>el("button",{"aria-label":`قلم ${i+1}`,on:()=>{slot=i;S.pen.c=pens()[i][0];v=hex2hsl(S.pen.c);play("tap");upd()}})));
- const rings=el("div",{class:"knobs"});rings.append(
-  ring("الحجم",50,100,()=>S.pen.w??100,n=>S.pen.w=n),
-  ring("الانحناء",0,12,()=>S.pen.r??4,n=>S.pen.r=n),
-  ring("الشفافية",25,100,()=>v[3],n=>{v[3]=n;mix()}));
- const bars=el("div",{class:"bars"});bars.append(
-  bar("اللون",0,359,0,()=>`linear-gradient(90deg,${[0,60,120,180,240,300,359].map(h=>hs(h,v[1],v[2])).join()})`),
-  bar("التشبع",0,100,1,()=>`linear-gradient(90deg,${hs(v[0],0,v[2])},${hs(v[0],100,v[2])})`),
-  bar("السطوع",15,90,2,()=>`linear-gradient(90deg,${hs(v[0],v[1],15)},${hs(v[0],v[1],50)},${hs(v[0],v[1],90)})`));
- const mixer=el("div",{class:"studio mixer"});mixer.append(bars,cv);
+ const demo=el("span",{class:"demo"},"Active Learning");
+ const slots=el("div",{class:"pk-slots"},pens().map((q,i)=>el("button",{on:()=>{slot=i;S.pen.c=pens()[i][0];const h=hx(S.pen.c);base=h.slice(0,7);al=h.length>7?Math.round(parseInt(h.slice(7),16)/2.55):100;upd()}},`قلم ${i+1}`)));
+ const set=()=>{const c=base+(al<100?Math.round(al*2.55).toString(16).padStart(2,"0"):"");S.pens=pens().map(p=>p[0]);S.pens[slot]=S.pen.c=c;upd()};
+ const sw=el("div",{class:"pk-colors"},COL.map(c=>el("button",{"aria-label":"لون "+c,style:`background:${c}`,"data-c":c,on:()=>{base=c;set()}})));
+ const own=el("input",{type:"color",value:base,"aria-label":"لون مخصص"});own.oninput=()=>{base=own.value;set()};
+ const bar=(label,min,max,get,put)=>{const i=el("input",{type:"range",min,max,"aria-label":label}),o=el("b",{});i.value=get();o.textContent=get();i.oninput=()=>{put(+i.value);o.textContent=i.value};return el("label",{class:"pk-bar"},el("span",{},label),i,o)};
  function upd(){demo.style.cssText=look(S.pen)+";color:"+(dark(S.pen.c)?"#fbf0da":"#553a27");
-  pens().forEach(([c],i)=>{const b=slots.children[i];b.style.setProperty("--h",c);b.setAttribute("aria-pressed",String(i===slot))});
-  sync.forEach(f=>f());wheel();HL.dock?.paint();save()}
- const at=e=>{const b=cv.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2;v[0]=Math.round((Math.atan2(dy,dx)*180/Math.PI+360)%360);v[1]=Math.round(Math.min(100,Math.hypot(dx,dy)/(b.width/2)*100));mix();upd()};
- cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);at(e);cv.onpointermove=at};cv.onpointerup=cv.onpointercancel=()=>cv.onpointermove=null;
- cv.onkeydown=e=>{const d={ArrowRight:8,ArrowLeft:-8}[e.key];if(d){v[0]=(v[0]+d+360)%360;mix();upd()}};
- const p=popup("pensheet","قلمك",el("p",{class:"dm",dir:"ltr"},demo),slots,rings,mixer,
+  pens().forEach(([c],i)=>{const k=slots.children[i];k.style.setProperty("--h",hx(c));k.setAttribute("aria-pressed",String(i===slot))});
+  [...sw.children].forEach(k=>k.classList.toggle("on",k.dataset.c===base));own.value=base;HL.dock?.paint();save()}
+ const p=popup("pensheet","قلمك",el("p",{class:"dm",dir:"ltr"},demo),slots,sw,
+  el("label",{class:"pk-own"},"لون تاني من اختيارك",own),
+  bar("السُمك",30,100,()=>S.pen.w??100,n=>{S.pen.w=n;upd()}),
+  bar("الشفافية",25,100,()=>al,n=>{al=n;set()}),
+  bar("الأطراف",0,12,()=>S.pen.r??4,n=>{S.pen.r=n;upd()}),
   el("div",{class:"acts"},el("button",{on:()=>{p.close();HL.dock.setMode("pen")}},"✍️ امسك القلم"),el("button",{on:()=>p.close()},"تم")));
  upd()}
 
@@ -1254,6 +1225,7 @@ function fmtSheet(){
   const w=note.getBoundingClientRect();note.style.setProperty("--a",r.left+r.width/2-(h.width-w.width)/2+"px");
   note.animate([{opacity:0,transform:"translateY(-8px) scale(.96)"},{opacity:1,transform:"none"}],{duration:320,easing:"cubic-bezier(.22,1,.36,1)"})}
  const ov=el("div",{class:"fmtov",role:"dialog","aria-label":"تنسيق الكلام",on:e=>{if(e.target===ov||e.target===row)close()}},row,el("div",{class:"fslot"},note,hint));
+ const born=performance.now();ov.addEventListener("click",e=>{if(performance.now()-born<450){e.stopPropagation();e.preventDefault()}},true);
  document.documentElement.append(ov);
  /* they leave the ball one after the other */
  if(from&&!matchMedia("(prefers-reduced-motion:reduce)").matches)btns.forEach((b,i)=>{const r=b.getBoundingClientRect();b.animate([{translate:`${from.left+from.width/2-r.left-r.width/2}px ${from.top+from.height/2-r.top-r.height/2}px`,scale:".25",opacity:0},{opacity:1,offset:.3},{translate:"0 0",scale:"1",opacity:1}],{duration:460,delay:i*120,easing:"cubic-bezier(.22,1.15,.36,1)",fill:"backwards"})})}
@@ -2566,7 +2538,14 @@ canvas.confetti{position:fixed;inset:0;width:100%;height:100%;z-index:80;pointer
 .dock .aa{display:flex;gap:1px;align-items:baseline;justify-content:center;font:1.05em Georgia,serif}
 </style>
 <style>html body .home .gear.langall{left:auto!important;right:12px!important;top:58px!important}html body .home .langall svg{width:1.4em;height:1.4em}</style>
-<style>html.bz-still .dock .ball,html.bz-still .dock .ball *{animation:none!important}html.bz-still .dock .ball .face i{animation:bz-blink 3.2s infinite!important}html.bz-still .dock .ball .bz-eyes .eye{animation:bz-blink 3.6s infinite!important}html.bz-still>.bz-fx,html.bz-still>.bz-say{display:none}</style></body>
+<style>html.bz-still .dock .ball,html.bz-still .dock .ball *{animation:none!important}html.bz-still .dock .ball .face i{animation:bz-blink 3.2s infinite!important}html.bz-still .dock .ball .bz-eyes .eye{animation:bz-blink 3.6s infinite!important}html.bz-still>.bz-fx,html.bz-still>.bz-say{display:none}</style><style>html body mark.hl:not(.c-line),html body .pensheet .demo{background:linear-gradient(color-mix(in srgb,var(--h) 60%,transparent),color-mix(in srgb,var(--h) 60%,transparent)) 0 100%/100% var(--w,100%) no-repeat!important;border-radius:var(--r,4px)!important}
+.pensheet .pk-slots{display:flex;gap:8px}.pensheet .pk-slots button{flex:1;padding:6px;border-radius:12px;border:2px solid #f4e4ca55;border-bottom:10px solid var(--h);color:#fbf0da}
+.pensheet .pk-slots button[aria-pressed=true]{border-color:#f4e4ca;border-bottom-color:var(--h);background:#f4e4ca22}
+.pensheet .pk-colors{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;justify-items:center;margin:12px 0}
+.pensheet .pk-colors button{width:36px;height:36px;border-radius:50%;border:2px solid #f4e4ca66}.pensheet .pk-colors button.on{border-color:#fff;box-shadow:0 0 0 3px #e8c57a}
+.pensheet .pk-own,.pensheet .pk-bar{display:flex;align-items:center;gap:10px;margin:8px 0}.pensheet .pk-own{justify-content:space-between}
+.pensheet .pk-own input{width:56px;height:32px;padding:0;border:0;background:none}
+.pensheet .pk-bar span{width:64px}.pensheet .pk-bar input{flex:1;min-width:0;accent-color:#e8c57a}.pensheet .pk-bar b{width:30px;text-align:center}</style></body>
 </html>
 
 <style>
