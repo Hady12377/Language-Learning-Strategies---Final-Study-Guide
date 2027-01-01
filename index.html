@@ -2750,6 +2750,138 @@ const go=()=>{q=q||requestAnimationFrame(place)};
 new MutationObserver(m=>{if(m.some(x=>x.target!==pill&&x.target!==fade))go()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["aria-current","class","style","hidden"]});
 addEventListener("resize",go);addEventListener("hashchange",go);go()})();
 </script>
+<style id="read-v1">
+#readbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#readbtn[aria-pressed="true"]{background:#f3e2c2!important;color:#5c3520!important}
+body.reading nav,body.reading #navfade,body.reading #dk-hero,body.reading .chips,body.reading figure.plate,body.reading header.top>:not(.fsb):not(#readbtn),body.reading:has(#app article.paper) #app>:not(article.paper){display:none!important}
+html body.reading:has(#app) header.top{margin-top:0!important}
+html body.reading header.top{top:0!important}
+html body.reading button.ball.ball,html body.reading div:has(>button.ball){display:none!important;visibility:hidden!important}
+html body.reading #readbtn{display:grid!important;place-items:center;visibility:visible!important;opacity:1!important;flex:none;order:5}
+html body.reading #app{padding-top:14px!important;max-width:1040px!important}
+html body.reading #app article.paper{width:100%!important;max-width:none!important;margin-top:0!important;min-height:calc(100dvh - 90px)}
+/* soft-brush edge where a banner picture stops short of its box */
+html body #dk-hero img{border:0!important;box-shadow:none!important;-webkit-mask-image:linear-gradient(to right,#000 45%,rgba(0,0,0,.85) 62%,rgba(0,0,0,.5) 78%,rgba(0,0,0,.18) 90%,transparent);mask-image:linear-gradient(to right,#000 45%,rgba(0,0,0,.85) 62%,rgba(0,0,0,.5) 78%,rgba(0,0,0,.18) 90%,transparent)}
+</style>
+<script>
+(()=>{const btn=document.createElement("button");btn.id="readbtn";btn.className="ib";
+btn.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const set=on=>{document.body.classList.toggle("reading",on);btn.setAttribute("aria-pressed",on);btn.title=on?"الخروج من وضع القراءة":"وضع القراءة";btn.setAttribute("aria-label",btn.title);dispatchEvent(new Event("resize"))};
+btn.onclick=()=>set(!document.body.classList.contains("reading"));
+const isLearn=()=>/^#\/(l\/|learn)/.test(location.hash);
+function sync(){const h=document.querySelector("header.top");if(!isLearn()){btn.remove();if(document.body.classList.contains("reading"))set(false);return}
+if(h&&btn.parentNode!==h)h.insertBefore(btn,h.querySelector(".fsb"))}
+new MutationObserver(sync).observe(document.body,{subtree:true,childList:true});addEventListener("hashchange",sync);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("reading"))set(false)});set(false);sync()})();
+</script>
+<style>html body img.brush-l,html body img.brush-r{border:0!important;box-shadow:none!important;--d:to right;-webkit-mask-image:linear-gradient(var(--d),#000 45%,rgba(0,0,0,.6) 72%,rgba(0,0,0,.2) 90%,transparent);mask-image:linear-gradient(var(--d),#000 45%,rgba(0,0,0,.6) 72%,rgba(0,0,0,.2) 90%,transparent)}
+html body img.brush-l{--d:to left}</style>
+<script>
+(()=>{let q=0;const run=()=>{q=0;document.querySelectorAll("#app button img").forEach(i=>{const p=i.closest("button"),a=i.getBoundingClientRect(),b=p.getBoundingClientRect(),bar=b.width>b.height*3&&a.width<b.width*.6,right=a.left+a.width/2>b.left+b.width/2;i.classList.toggle("brush-l",bar&&right);i.classList.toggle("brush-r",bar&&!right)})};
+const go=()=>{q=q||setTimeout(run,60)};new MutationObserver(go).observe(document.body,{subtree:true,childList:true});addEventListener("resize",go);addEventListener("load",go,true);go()})();
+</script>
+<style>html:has(>body.reading)>.dock{display:none!important}</style>
+<style id="design-v3">
+#tabs2,#side2,#hero2{display:none}
+@media (min-width:900px){
+html body nav,html body #dk-side{display:none!important}
+#tabs2{position:fixed;top:14px;left:272px;right:18px;display:grid;grid-template-columns:repeat(5,1fr);gap:16px;z-index:61}
+#tabs2 button{height:60px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:12px;font-family:inherit;font-size:18px;font-weight:700;color:#fbecd0;background:rgba(82,50,33,.9);border:2px solid rgba(225,190,145,.4);box-shadow:0 6px 16px rgba(40,18,6,.28);cursor:pointer;transition:background .35s,color .35s,transform .25s}
+#tabs2 button:hover{transform:translateY(-2px)}
+#tabs2 button[aria-current]{background:linear-gradient(170deg,#fbecd0,#eed3a8);color:#4a2a18;border-color:#fff1d6}
+#tabs2 svg,#side2 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#side2{position:fixed;display:flex;flex-direction:column;gap:10px;top:14px;bottom:14px;left:14px;width:236px;padding:16px 14px;overflow:auto;z-index:62;border-radius:28px;background:linear-gradient(165deg,#6b432d,#4f2f1f);border:2px solid rgba(225,190,145,.4);box-shadow:0 12px 30px rgba(40,18,6,.35);color:#fbecd0;text-align:center}
+#side2>*{flex:none}
+#side2 .ava{width:118px;height:118px;margin:0 auto;border-radius:50%;border:3px solid #d9b27c;background:#f8e8c9;overflow:hidden;padding:0;cursor:pointer}
+#side2 .ava svg{width:100%;height:100%}
+#side2 h3{margin:0;font-size:20px}#side2 p{margin:0;font-size:12px;opacity:.8}
+#side2 .box{border:1px solid rgba(225,190,145,.35);border-radius:16px;background:rgba(255,236,205,.07);padding:10px}
+#side2 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#side2 .three .box{padding:8px 2px;font-size:10px}#side2 .three b{display:block;font-size:19px}
+.bar2{display:block;height:9px;border-radius:9px;background:rgba(30,12,4,.4);overflow:hidden;margin-top:6px}.bar2 i{display:block;height:100%;background:#f3ddb5;border-radius:9px}
+.row2{display:flex;justify-content:space-between;font-size:12px}
+#side2 button.go2{width:100%;border:0;border-radius:14px;padding:10px;margin-top:8px;background:#f6e2bd;color:#4a2a18;font:700 15px inherit;font-family:inherit;cursor:pointer}
+#side2 .foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+#side2 .foot button{border:1px solid rgba(225,190,145,.45);background:none;color:inherit;border-radius:14px;padding:9px 2px;font:600 12px inherit;font-family:inherit;cursor:pointer}
+html body.sec header.top,html body.sec #dk-hero{display:none!important}
+html body.sec #app{padding-top:90px!important;max-width:1120px!important}
+#hero2{display:block;position:relative;height:280px;border-radius:28px;overflow:hidden;border:2px solid rgba(225,190,145,.5);box-shadow:0 10px 26px rgba(40,18,6,.3);margin-bottom:18px;background:#5a3825;grid-column:1/-1}
+#hero2 img{position:absolute;inset:0 auto 0 0;width:72%;height:100%;object-fit:cover;object-position:50% 30%;-webkit-mask:linear-gradient(to right,#000 60%,transparent);mask:linear-gradient(to right,#000 60%,transparent)}
+#hero2 div{position:absolute;right:38px;top:50%;transform:translateY(-50%);width:34%;color:#fff1d6;text-align:right;direction:rtl}
+#hero2 input{width:100%;margin:10px 0 0}
+html body.sec #app h2.lh{display:none!important}
+#hero2[data-p=learn] img{width:52%;object-position:50% 28%}
+#hero2 h2{margin:0 0 8px;font-size:46px}#hero2 hr{width:54px;height:3px;background:#e3b978;border:0;margin:0 0 12px}
+html body #app :is(button.lr,button.row){background:linear-gradient(170deg,#7a5038,#5c3825)!important;border:2px solid rgba(225,190,145,.4)!important;border-radius:24px!important;color:#fbecd0!important;box-shadow:0 8px 20px rgba(40,18,6,.28)!important;transition:transform .25s}
+html body #app :is(button.lr,button.row):hover{transform:translateY(-3px)}
+html body.sec #app button.lr .prog{display:block;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;width:100%;margin-top:12px;direction:rtl}
+html body.reading #tabs2{display:none}
+}
+</style>
+<script>
+(()=>{const ic=d=>`<svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const T=[["","الرئيسية","M3 11l9-7 9 7M5 10v10h14V10"],["learn","الشرح","M12 6C9 4 5 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-2-1-6-1-9 1zm0 0v14"],["quiz","الأسئلة","M9 8a3 3 0 1 1 4 3c-1 .5-1 1.500-1 3M12 19h.01"],["past","الامتحانات","M8 5H5v16h14V5h-3M8 3h8v4H8zM8 12h8M8 16h8"],["traps","الفخاخ","M12 4L2 20h20zM12 10v4M12 17h.01"]];
+const H={learn:["الشرح","دروس المنهج أسبوعًا بأسبوع، ومحتواها ملخص لشرحها المتعمق."],quiz:["الأسئلة","تدرّب على كل وحدة وراجع إجاباتك."],past:["الامتحانات","نماذج كاملة لتجربة نفسك قبل الامتحان."],book:["المراجعة","كل ما يحتاج نظرة ثانية في مكان واحد."]};
+const make=(id,tag)=>{const e=document.createElement(tag);e.id=id;document.body.append(e);return e};
+const tabs=make("tabs2","div"),side=make("side2","aside");
+T.forEach(([h,t,d])=>{const b=document.createElement("button");b.dataset.h=h;b.innerHTML=ic(d)+t;b.onclick=()=>go(h);tabs.append(b)});
+const key=()=>location.hash.slice(2).split("/");
+const prog=()=>{try{return JSON.parse(localStorage.getItem("als-prog"))||{}}catch{return{}}};
+const pct=id=>S.read[id]?100:prog()[id]||0;
+addEventListener("scroll",()=>{const[p,id]=key();if(p!=="l"||!id)return;const m=document.documentElement.scrollHeight-innerHeight;if(m<100)return;const v=Math.min(100,Math.round(scrollY/m*100)),o=prog();if(v>(o[id]||0)){o[id]=v;try{localStorage.setItem("als-prog",JSON.stringify(o))}catch{}}},{passive:true});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const bar=v=>`<span class="bar2"><i style="width:${v}%"></i></span>`;
+let last="";
+function sideDraw(){const W=weekLessons(),done=W.length?Math.round(W.reduce((n,l)=>n+pct(l.id),0)/W.length):0;
+const A2=Object.values(S.ans),av=document.querySelector("#dk-side .av");
+const acc=document.querySelector("#dk-side .st div:last-child b")?.textContent||"—";
+const h=`<button class="ava" data-go="me" aria-label="بروفايلي">${av?av.innerHTML:""}</button><h3>♛ ${esc(S.name||"طالب")}</h3>
+<div class="three"><div class="box"><b>${S.xp}</b>نقطة ★</div><div class="box"><b>${streak()}</b>أيام متتالية</div><div class="box"><b>${esc(acc)}</b>معدل الإجابات</div></div>
+<div class="box" dir="rtl"><div class="row2"><span>تقدمك في الدروس</span><b>${done}%</b></div>${bar(done)}</div>
+<div class="box" dir="rtl"><p>آخر ما فتحته 🏆</p><b>${esc(S.last?S.last.t:"ابدأ أول درس")}</b><button class="go2" data-go="${esc(S.last?S.last.h:"learn")}">▶ كمل من هنا</button></div>
+<div class="foot"><button data-go="cards">🃏 البطاقات</button><button data-go="book">📒 المراجعة</button><button data-go="set" style="grid-column:1/-1">⚙ الإعدادات</button></div>`;
+if(h!==last)side.innerHTML=last=h}
+side.onclick=e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)};
+let q=0;function draw(){q=0;const[p,id]=key();const sec=!!H[p]&&!id&&innerWidth>=900;document.body.classList.toggle("sec",sec);
+const cur=p==="l"||p==="fahm"?"learn":p==="run"?"quiz":p;tabs.querySelectorAll("button").forEach(b=>b.dataset.h===cur?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+sideDraw();const app=document.getElementById("app");let hero=document.getElementById("hero2");
+if(!sec){hero?.remove();return}
+if(!app)return;
+if(!hero||hero.dataset.p!==p){hero?.remove();hero=document.createElement("div");hero.id="hero2";hero.dataset.p=p;const src=p==="learn"?BG.boy:document.querySelector("#dk-hero img")?.src||BG.boy;hero.innerHTML=`<img alt="" src="${src}"><div><h2>${H[p][0]}</h2><hr><p>${H[p][1]}</p></div>`;app.prepend(hero)}
+if(p==="learn"){const inp=app.querySelector(":scope>input[type=search]");if(inp)hero.querySelector("div").append(inp);const end=app.querySelector("h2.sech"),first=end?.parentNode.firstElementChild;if(end&&first?.textContent.includes("افهمها"))end.before(first)}
+if(p==="learn")app.querySelectorAll("button.lr").forEach(c=>{const l=weekLessons().find(x=>x.s===c.querySelector("b")?.textContent);if(!l||c.querySelector(".prog"))return;const v=pct(l.id),s=document.createElement("span");s.className="prog";s.innerHTML=`<span class="row2"><span>التقدم</span><span>${v}%</span></span>${bar(v)}`;c.querySelector("b").parentNode.append(s)})}
+const later=()=>{q=q||setTimeout(draw,50)};
+new MutationObserver(m=>{if(m.some(x=>!side.contains(x.target)&&!tabs.contains(x.target)&&x.target!==document.body.lastChild))later()}).observe(document.getElementById("app")?.parentNode||document.body,{subtree:true,childList:true});
+addEventListener("hashchange",later);addEventListener("resize",later);later()})();
+</script>
+<style id="skin">
+@media (min-width:900px){
+:root{--pn:linear-gradient(168deg,#764c34,#55341f);--ln:rgba(232,199,153,.45);--bg2:linear-gradient(170deg,#fbecd0,#eed3a8)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 60% at 0 108%,#d8b48e 0 30%,transparent 31%),radial-gradient(90% 45% at 100% 112%,#c39a75 0 40%,transparent 41%),radial-gradient(70% 50% at 100% -8%,rgba(60,32,18,.5) 0 55%,transparent 56%),linear-gradient(165deg,#b38b6c,#87604a)}
+html body{background:transparent!important}html{background:#87604a}
+html body header.top{background:var(--pn)!important;border:2px solid var(--ln)!important;border-radius:22px!important;margin-left:12px!important;margin-right:18px!important;width:auto!important;box-shadow:0 8px 20px rgba(40,18,6,.25)}
+html body #app :is(.row,.box,.sbox,.trap,.bkempty,.cx-tile,.cx-deck,.cx-stats,.cx-hero,.tile,.huntcta){background:var(--pn)!important;border:2px solid var(--ln)!important;border-radius:22px!important;color:#fbecd0!important;box-shadow:0 8px 20px rgba(40,18,6,.25)!important}
+html body #app :is(.row,.box,.sbox,.cx-tile,.cx-deck,.cx-stats,.cx-hero,.tile,.huntcta) :is(b,small,span,p,h2,h3,.mut){color:#fbecd0!important}
+html body #app .tile::before,html body #app .tile::after,html body #app .tile .frame{display:none!important}
+html body #app .btn{border-radius:999px!important;background:var(--bg2)!important;color:#4a2a18!important;border:2px solid #fff1d6!important}
+html body #app .btn.alt{background:var(--pn)!important;color:#fbecd0!important;border-color:var(--ln)!important}
+html body #app :is(.btn,.tile,.opt,.chip,.act){transition:transform .25s}
+html body #app :is(.btn,.tile,.opt,.chip,.act):hover{transform:translateY(-2px)}
+html body #app :is(.opt,.q,input){border-radius:18px!important}
+html body #app .chip{border-radius:999px!important;background:var(--pn)!important;border:2px solid var(--ln)!important;color:#fbecd0!important}
+html body #app :is(article.paper,.folio){border-radius:28px!important;border:2px solid #f3ddb5!important}
+html body #dk-hero,html body #app .cover0{border:2px solid var(--ln)!important;border-radius:28px!important;overflow:hidden;box-shadow:0 10px 26px rgba(40,18,6,.3);background-color:#5a3825}
+html body #app .cover0{margin:0!important}
+html body #dk-hero h2::after{content:"";display:block;width:54px;height:3px;background:#e3b978;margin-top:10px}
+html body .home{padding-top:84px!important;box-sizing:border-box;gap:12px}
+html body .home .gear{display:none!important}
+}
+</style>
+<style>@media (min-width:900px){
+html body #app .btn:not(.alt),html body #app .btn:not(.alt) *{color:#4a2a18!important}
+html body #app :is(.row,.sbox) .ic,html body #app :is(.row,.sbox) .ic *,html body #app .cx-add{color:#5c3520!important}
+}</style>
+<style>@media (min-width:900px){html body #app#app .btn.btn:not(.alt){background:var(--bg2)!important;background-color:#f5dfb8!important;color:#4a2a18!important;opacity:1!important}}</style>
 </body>
 </html>
 
